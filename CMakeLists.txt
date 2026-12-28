@@ -173,8 +173,6 @@ set(GAME_SOURCES
     game/g_target.c
     game/g_trigger.c
     game/g_turret.c
-    game/m_infantry.c
-    # ^ infantry_stand/infantry_die used by SP_turret_driver (see above)
     game/g_utils.c
     game/g_weapon.c
     game/m_actor.c
@@ -228,7 +226,8 @@ set(CTF_SOURCES
     ctf/g_trigger.c
     game/g_turret.c
     game/m_infantry.c
-    # ^ infantry_stand/infantry_die used by SP_turret_driver (see above)
+    game/m_flash.c
+    # ^ infantry_stand/infantry_die + monster_flash_offset used by the turret code
     # ^ the GPL release does not ship ctf/g_turret.c (SP_turret_*),
     #   the base-game turret code compiles cleanly against the CTF headers
     ctf/g_utils.c
@@ -444,7 +443,7 @@ if(WIN32 OR _trinity_has_x11)
             ${SRC}/ref_soft/ref_soft.def
         )
         target_include_directories(ref_soft PRIVATE ${SRC}/win32 ${SRC}/linux)
-        target_link_libraries(ref_soft PRIVATE ddraw dxguid)
+        target_link_libraries(ref_soft PRIVATE ddraw dxguid winmm)
     else()
         target_sources(ref_soft PRIVATE
             ${SRC}/linux/q_shlinux.c
@@ -491,6 +490,7 @@ if(WIN32 OR (_trinity_has_x11 AND _trinity_has_opengl))
             ${SRC}/ref_gl/ref_gl.def
         )
         target_include_directories(ref_gl PRIVATE ${SRC}/win32)
+        target_link_libraries(ref_gl PRIVATE winmm)
     else()
         # Trinity3D addition: X11/GLX implementation (linux/glx_imp.c).
         # qgl_linux.c binds the libGL entry points directly, like the
