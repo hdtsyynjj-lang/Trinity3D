@@ -1,0 +1,53 @@
+[package]
+name = "trinity3d"
+version = "1.0.0"
+edition = "2021"
+description = "Trinity3D — современный ремейк Quake 2 на Rust"
+authors = ["Trinity3D Team"]
+license = "GPL-2.0"
+
+[[bin]]
+name = "trinity3d"
+path = "src/main.rs"
+
+[dependencies]
+# Оконная система и ввод
+winit = "0.30"
+# Рендер (Vulkan/DX12/Metal)
+wgpu = "22.0"
+pollster = "0.3"
+bytemuck = { version = "1.16", features = ["derive"] }
+# Математика
+glam = "0.27"
+# Сериализация настроек
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+# Многопоточность
+rayon = "1.10"
+crossbeam-channel = "0.5"
+parking_lot = "0.12"
+# Утилиты
+anyhow = "1.0"
+thiserror = "1.0"
+log = "0.4"
+env_logger = "0.11"
+# Сеть
+tokio = { version = "1.40", features = ["full"] }
+# Аудио
+cpal = "0.15"
+# Шрифты / текст для меню
+ab_glyph = "0.2"
+# Прочее
+num-traits = "0.2"
+bitflags = "2.5"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+
+[profile.dev]
+opt-level = 0
+debug = true
