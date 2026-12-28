@@ -7,3 +7,7 @@ dist/
 *.exp
 *.user
 .vs/
+
+# Local game data (use your own licensed copy locally;
+# do not commit/redistribute via git)
+*.pak
