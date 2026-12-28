@@ -24,7 +24,7 @@ void VID_Printf (int print_level, char *fmt, ...)
         char		msg[MAXPRINTMSG];
 
         va_start (argptr,fmt);
-        vsprintf (msg,fmt,argptr);
+        vsnprintf (msg, sizeof (msg), fmt,argptr);
         va_end (argptr);
 
         if (print_level == PRINT_ALL)
@@ -39,7 +39,7 @@ void VID_Error (int err_level, char *fmt, ...)
         char		msg[MAXPRINTMSG];
 
         va_start (argptr,fmt);
-        vsprintf (msg,fmt,argptr);
+        vsnprintf (msg, sizeof (msg), fmt,argptr);
         va_end (argptr);
 
 		Com_Error (err_level, "%s", msg);
@@ -111,14 +111,20 @@ void	VID_Init (void)
     ri.Cvar_SetValue = Cvar_SetValue;
     ri.Vid_GetModeInfo = VID_GetModeInfo;
 
+#ifdef DEDICATED_ONLY
+	/* No refresh library is linked into a dedicated server; leave the
+	** export table zeroed (VID_Shutdown() NULL-checks its entries). */
+	memset (&re, 0, sizeof (re));
+#else
     re = GetRefAPI(ri);
 
     if (re.api_version != API_VERSION)
         Com_Error (ERR_FATAL, "Re has incompatible api_version");
-    
+
         // call the init function
     if (re.Init (NULL, NULL) == -1)
 		Com_Error (ERR_FATAL, "Couldn't start refresh");
+#endif
 }
 
 void	VID_Shutdown (void)

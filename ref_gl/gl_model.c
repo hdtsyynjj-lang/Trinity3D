@@ -459,7 +459,7 @@ void Mod_LoadTexinfo (lump_t *l)
 	for ( i=0 ; i<count ; i++, in++, out++)
 	{
 		for (j=0 ; j<8 ; j++)
-			out->vecs[0][j] = LittleFloat (in->vecs[0][j]);
+			((float *)out->vecs)[j] = LittleFloat (((float *)in->vecs)[j]); /* flat [2][4] copy */
 
 		out->flags = LittleLong (in->flags);
 		next = LittleLong (in->nexttexinfo);

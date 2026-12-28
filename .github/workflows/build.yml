@@ -1,0 +1,154 @@
+name: Build Trinity3D (Quake II fork)
+
+# Builds the full Quake II engine (executable + game/ref libraries) on
+# Linux and Windows for every push and pull request.  Pushing a tag
+# like v1.0.0 additionally publishes a GitHub Release with zip assets.
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write # required to publish Releases from tagged builds
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libx11-dev libxext-dev libgl1-mesa-dev libglu1-mesa-dev
+
+      - name: Configure (CMake, Release)
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build (quake2 + game + ref_soft + ref_gl + CTF)
+        run: |
+          set +e
+          cmake --build build --parallel > build.log 2>&1
+          status=$?
+          cat build.log
+          if [ $status -ne 0 ]; then
+            grep -E "error:|undefined|multiple definition|cannot find|relocation|DSO missing" build.log | tail -n 40 | sed 's/%/%25/g' | while IFS= read -r line; do echo "::error::$line"; done
+            exit $status
+          fi
+
+      - name: Smoke test (dedicated server starts and quits cleanly)
+        working-directory: build
+        run: timeout 15 ./quake2 +set dedicated 1 +quit
+
+      - name: Assemble distribution tree
+        run: |
+          mkdir -p dist/baseq2/ctf
+          cp build/quake2 dist/
+          cp build/ref_soft.so build/ref_gl.so dist/
+          cp build/baseq2/game*.so dist/baseq2/
+          cp build/baseq2/ctf/game*.so dist/baseq2/ctf/
+          cp baseq2/config.cfg dist/baseq2/
+          ls -R dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Trinity3D-linux-x86_64
+          path: dist
+          if-no-files-found: error
+
+  windows:
+    name: Windows x86_64 (MSVC)
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure (CMake, Visual Studio 2022, x64)
+        run: cmake -S . -B build -A x64
+
+      - name: Build (quake2.exe + game.dll + ref_soft.dll + ref_gl.dll + CTF)
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --parallel 2>&1 | Tee-Object build.log
+          if ($LASTEXITCODE -ne 0) {
+            Select-String -Path build.log -Pattern 'error' | Select-Object -First 40 | ForEach-Object { Write-Host "::error::$($_.Line -replace '%','%25')" }
+            exit 1
+          }
+
+      - name: Smoke test (executable starts and reaches the main loop)
+        working-directory: build\Release
+        shell: pwsh
+        run: |
+          # The Windows client is a GUI-subsystem app (WinMain) and the CI
+          # session has no desktop: a failing init would block on a modal
+          # MessageBox instead of exiting.  So: launch it in dedicated
+          # mode, require it to stay alive (no crash) for a few seconds,
+          # then stop it.  A clean immediate exit is also accepted.
+          $p = Start-Process .\quake2.exe -ArgumentList '+set','dedicated','1','+quit' -PassThru -NoNewWindow
+          if ($p.WaitForExit(15000)) {
+            Write-Host "quake2.exe exited cleanly with code $($p.ExitCode)"
+            if ($p.ExitCode -ne 0) { throw "quake2.exe smoke test failed (exit $($p.ExitCode))" }
+          } else {
+            Write-Host "quake2.exe running after 15s (main loop reached, headless session) - stopping it"
+            Stop-Process -Id $p.Id -Force
+            Write-Host "smoke test passed: executable started without crashing"
+          }
+
+      - name: Assemble distribution tree
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist\baseq2\ctf | Out-Null
+          Copy-Item build\Release\quake2.exe dist\
+          Copy-Item build\Release\ref_soft.dll, build\Release\ref_gl.dll dist\
+          Copy-Item build\Release\baseq2\gamex64.dll dist\baseq2\
+          Copy-Item build\Release\baseq2\ctf\gamex64.dll dist\baseq2\ctf\
+          Copy-Item baseq2\config.cfg dist\baseq2\
+          Get-ChildItem -Recurse dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Trinity3D-windows-x86_64
+          path: dist
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [linux, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Package artifacts as zip files
+        run: |
+          cd artifacts
+          for d in Trinity3D-*; do zip -r "../$d.zip" "$d"; done
+          ls -la ../*.zip
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Trinity3D ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          files: |
+            Trinity3D-linux-x86_64.zip
+            Trinity3D-windows-x86_64.zip

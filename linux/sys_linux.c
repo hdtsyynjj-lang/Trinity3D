@@ -50,11 +50,9 @@ void Sys_Printf (char *fmt, ...)
 	unsigned char		*p;
 
 	va_start (argptr,fmt);
-	vsprintf (text,fmt,argptr);
+	vsnprintf (text, sizeof (text), fmt,argptr);
 	va_end (argptr);
 
-	if (strlen(text) > sizeof(text))
-		Sys_Error("memory overwrite in Sys_Printf");
 
     if (nostdout && nostdout->value)
         return;
@@ -73,6 +71,7 @@ void Sys_Quit (void)
 	CL_Shutdown ();
 	Qcommon_Shutdown ();
     fcntl (0, F_SETFL, fcntl (0, F_GETFL, 0) & ~FNDELAY);
+	fflush (stdout); /* _exit() would discard buffered console output */
 	_exit(0);
 }
 
@@ -95,10 +94,12 @@ void Sys_Error (char *error, ...)
 	Qcommon_Shutdown ();
     
     va_start (argptr,error);
-    vsprintf (string,error,argptr);
+    vsnprintf (string, sizeof (string), error,argptr);
     va_end (argptr);
 	fprintf(stderr, "Error: %s\n", string);
 
+	fflush (stdout);
+	fflush (stderr);
 	_exit (1);
 
 } 
@@ -109,7 +110,7 @@ void Sys_Warn (char *warning, ...)
     char        string[1024];
     
     va_start (argptr,warning);
-    vsprintf (string,warning,argptr);
+    vsnprintf (string, sizeof (string), warning,argptr);
     va_end (argptr);
 	fprintf(stderr, "Warning: %s", string);
 } 
@@ -200,12 +201,16 @@ void *Sys_GetGameAPI (void *parms)
 	char	name[MAX_OSPATH];
 	char	curpath[MAX_OSPATH];
 	char	*path;
-#ifdef __i386__
+#if defined __i386__
 	const char *gamename = "gamei386.so";
+#elif defined __x86_64__
+	const char *gamename = "gamex86_64.so";
+#elif defined __aarch64__
+	const char *gamename = "gameaarch64.so";
 #elif defined __alpha__
 	const char *gamename = "gameaxp.so";
 #else
-#error Unknown arch
+	const char *gamename = "game.so";
 #endif
 
 	setreuid(getuid(), getuid());
@@ -225,7 +230,7 @@ void *Sys_GetGameAPI (void *parms)
 		path = FS_NextPath (path);
 		if (!path)
 			return NULL;		// couldn't find one anywhere
-		sprintf (name, "%s/%s/%s", curpath, path, gamename);
+		snprintf (name, sizeof (name), "%s/%s/%s", curpath, path, gamename);
 		game_library = dlopen (name, RTLD_NOW );
 		if (game_library)
 		{

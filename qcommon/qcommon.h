@@ -35,18 +35,26 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define BUILDSTRING "Win32 DEBUG"
 #endif
 
-#ifdef _M_IX86
+#ifdef _M_X64
+#define	CPUSTRING	"x64"
+#elif defined _M_IX86
 #define	CPUSTRING	"x86"
 #elif defined _M_ALPHA
 #define	CPUSTRING	"AXP"
+#else
+#define	CPUSTRING	"Unknown"
 #endif
 
 #elif defined __linux__
 
 #define BUILDSTRING "Linux"
 
-#ifdef __i386__
+#ifdef __x86_64__
+#define CPUSTRING "x86_64"
+#elif defined __i386__
 #define CPUSTRING "i386"
+#elif defined __aarch64__
+#define CPUSTRING "aarch64"
 #elif defined __alpha__
 #define CPUSTRING "axp"
 #else
