@@ -99,8 +99,9 @@ elseif(MSVC)
     add_compile_definitions(
         _CRT_SECURE_NO_WARNINGS
         _CRT_NONSTDC_NO_WARNINGS
-        WIN32_LEAN_AND_MEAN
         NOMINMAX
+        stricmp=_stricmp
+        strnicmp=_strnicmp
     )
 endif()
 
@@ -399,7 +400,7 @@ if(_build_exe)
     set_target_properties(quake2 PROPERTIES OUTPUT_NAME quake2)
 
     if(WIN32)
-        target_link_libraries(quake2 PRIVATE ws2_32 winmm)
+        target_link_libraries(quake2 PRIVATE ws2_32 winmm dsound)
         list(APPEND _trinity_include_platform ${SRC}/win32)
     elseif(UNIX)
         target_link_libraries(quake2 PRIVATE dl m)
