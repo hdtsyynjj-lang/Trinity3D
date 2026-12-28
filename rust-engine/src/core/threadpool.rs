@@ -55,7 +55,7 @@ impl ThreadPool {
     pub fn par_iter<T, F>(&self, data: &[T], f: F)
     where
         T: Sync,
-        F: Fn(&T) + Sync,
+        F: Fn(&T) + Sync + Send,
     {
         use rayon::prelude::*;
         data.par_iter().for_each(f);
@@ -65,7 +65,7 @@ impl ThreadPool {
     pub fn par_iter_mut<T, F>(&self, data: &mut [T], f: F)
     where
         T: Send,
-        F: Fn(&mut T) + Sync,
+        F: Fn(&mut T) + Sync + Send,
     {
         use rayon::prelude::*;
         data.par_iter_mut().for_each(f);
@@ -76,7 +76,7 @@ impl ThreadPool {
     where
         T: Sync,
         U: Send,
-        F: Fn(&T) -> U + Sync,
+        F: Fn(&T) -> U + Sync + Send,
     {
         use rayon::prelude::*;
         data.par_iter().map(f).collect()
@@ -86,8 +86,8 @@ impl ThreadPool {
     pub fn par_reduce<T, F, R>(&self, data: &[T], identity: T, fold_fn: F, reduce_fn: R) -> T
     where
         T: Send + Sync + Clone,
-        F: Fn(T, &T) -> T + Sync,
-        R: Fn(T, T) -> T + Sync,
+        F: Fn(T, &T) -> T + Sync + Send,
+        R: Fn(T, T) -> T + Sync + Send,
     {
         use rayon::prelude::*;
         data.par_iter()
@@ -103,7 +103,8 @@ impl ThreadPool {
     /// Выполнить в контексте пула (scope)
     pub fn scope<'env, F, R>(&self, f: F) -> R
     where
-        F: FnOnce(&rayon::Scope<'env>) -> R,
+        F: FnOnce(&rayon::Scope<'env>) -> R + Send,
+        R: Send,
     {
         self.pool.scope(f)
     }
