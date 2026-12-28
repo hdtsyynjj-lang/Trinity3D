@@ -375,7 +375,6 @@ elseif(UNIX)
             ${SRC}/linux/net_udp.c
             ${SRC}/linux/glob.c
             ${SRC}/linux/cd_linux.c
-            ${SRC}/linux/in_linux.c
             ${SRC}/linux/snd_linux.c
             ${SRC}/linux/vid_so.c
             ${SRC}/linux/vid_menu.c
@@ -400,6 +399,8 @@ if(_build_exe)
     set_target_properties(quake2 PROPERTIES OUTPUT_NAME quake2)
 
     if(WIN32)
+        # win32/sys_win.c provides WinMain() -> Windows GUI subsystem
+        set_target_properties(quake2 PROPERTIES WIN32_EXECUTABLE TRUE)
         target_link_libraries(quake2 PRIVATE ws2_32 winmm dsound)
         list(APPEND _trinity_include_platform ${SRC}/win32)
     elseif(UNIX)

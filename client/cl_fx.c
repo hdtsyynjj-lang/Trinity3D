@@ -1833,7 +1833,7 @@ void CL_FlyParticles (vec3_t origin, int count)
 	if (!avelocities[0][0])
 	{
 		for (i=0 ; i<NUMVERTEXNORMALS*3 ; i++)
-			avelocities[0][i] = (rand()&255) * 0.01;
+			((float *)avelocities)[i] = (rand()&255) * 0.01; /* flat init; [0][i] past row 0 is UB */
 	}
 
 
@@ -1932,7 +1932,7 @@ void CL_BfgParticles (entity_t *ent)
 	if (!avelocities[0][0])
 	{
 		for (i=0 ; i<NUMVERTEXNORMALS*3 ; i++)
-			avelocities[0][i] = (rand()&255) * 0.01;
+			((float *)avelocities)[i] = (rand()&255) * 0.01; /* flat init; [0][i] past row 0 is UB */
 	}
 
 
