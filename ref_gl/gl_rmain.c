@@ -18,6 +18,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 // r_main.c
+#include <ctype.h> /* toupper() */
+
+#ifndef _WIN32
+char *strlwr (char *s); /* provided by linux/q_shlinux.c; MSVC declares it in <string.h> */
+#endif
+
 #include "gl_local.h"
 
 void R_Clear (void);

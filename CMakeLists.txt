@@ -158,6 +158,7 @@ set(SERVER_SOURCES
 
 set(GAME_SOURCES
     game/g_ai.c
+    game/g_chase.c
     game/g_cmds.c
     game/g_combat.c
     game/g_func.c
@@ -172,6 +173,8 @@ set(GAME_SOURCES
     game/g_target.c
     game/g_trigger.c
     game/g_turret.c
+    game/m_infantry.c
+    # ^ infantry_stand/infantry_die used by SP_turret_driver (see above)
     game/g_utils.c
     game/g_weapon.c
     game/m_actor.c
@@ -224,6 +227,8 @@ set(CTF_SOURCES
     ctf/g_target.c
     ctf/g_trigger.c
     game/g_turret.c
+    game/m_infantry.c
+    # ^ infantry_stand/infantry_die used by SP_turret_driver (see above)
     # ^ the GPL release does not ship ctf/g_turret.c (SP_turret_*),
     #   the base-game turret code compiles cleanly against the CTF headers
     ctf/g_utils.c
@@ -431,6 +436,7 @@ if(WIN32 OR _trinity_has_x11)
 
     if(WIN32)
         target_sources(ref_soft PRIVATE
+            ${SRC}/game/q_shared.c
             ${SRC}/win32/q_shwin.c
             ${SRC}/win32/rw_imp.c
             ${SRC}/win32/rw_dib.c
