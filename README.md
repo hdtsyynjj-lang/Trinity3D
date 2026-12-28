@@ -86,7 +86,6 @@ pull request:
   входа `WinMain` (`win32/sys_win.c`), с линковкой `dsound`/`winmm`;
   рендерерам добавлен `winmm` для `timeGetTime` в `q_shwin.c`.
 
-### Сборка на современных платформах
 
 - Добавлена единая CMake-система сборки для Linux и Windows
   (в оригинале — разрозненные Makefile 1997 года и проекты Visual C++ 6.0).
