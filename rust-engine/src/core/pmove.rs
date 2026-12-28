@@ -2,6 +2,7 @@
 //! но улучшенная: плавный бег, прыжки, двойной прыжок опционально.
 
 use crate::core::math::{Vec3, Angles, clamp};
+use glam::Vec3Swizzles;
 
 /// Состояние ввода от игрока (удобное управление)
 #[derive(Debug, Clone, Copy, Default)]

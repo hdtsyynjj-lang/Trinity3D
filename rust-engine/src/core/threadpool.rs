@@ -83,13 +83,16 @@ impl ThreadPool {
     }
 
     /// Параллельная редукция
-    pub fn par_reduce<T, F>(&self, data: &[T], identity: T, f: F) -> T
+    pub fn par_reduce<T, F, R>(&self, data: &[T], identity: T, fold_fn: F, reduce_fn: R) -> T
     where
         T: Send + Sync + Clone,
         F: Fn(T, &T) -> T + Sync,
+        R: Fn(T, T) -> T + Sync,
     {
         use rayon::prelude::*;
-        data.par_iter().fold(|| identity.clone(), |acc, x| f(acc, x)).reduce(|| identity.clone(), f)
+        data.par_iter()
+            .fold(|| identity.clone(), |acc, x| fold_fn(acc, x))
+            .reduce(|| identity.clone(), reduce_fn)
     }
 
     /// Доступ к внутреннему rayon пулу

@@ -1,11 +1,10 @@
 //! Минимальная ECS (Entity Component System) для игровых объектов.
 //! Многопоточно-дружественная: компоненты хранятся в параллельных Vec.
 
-use std::any::{Any, TypeId};
+use std::any::Any;
 use std::collections::HashMap;
 use std::sync::RwLock;
 use crate::core::math::{Vec3, Angles};
-use crate::core::ecs::ComponentStorage;
 
 /// Уникальный идентификатор сущности
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -59,15 +58,11 @@ pub struct Transform {
     pub scale: f32,
 }
 
-impl Component for Transform {}
-
 #[derive(Debug, Clone, Copy)]
 pub struct Velocity {
     pub linear: Vec3,
     pub angular: Angles,
 }
-
-impl Component for Velocity {}
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum EntityKind {
@@ -86,8 +81,6 @@ pub struct EntityInfo {
     pub max_health: f32,
     pub team: u8,
 }
-
-impl Component for EntityInfo {}
 
 /// Менеджер сущностей
 pub struct EntityManager {

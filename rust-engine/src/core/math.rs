@@ -1,6 +1,6 @@
 //! Математические утилиты и векторные операции (использует glam).
 
-pub use glam::{Vec2, Vec3, Vec4, Mat3, Mat4, Quat, EulerRot, Deg, Rad};
+pub use glam::{Vec2, Vec3, Vec4, Mat3, Mat4, Quat, EulerRot};
 
 pub const PI: f32 = std::f32::consts::PI;
 pub const TAU: f32 = std::f32::consts::TAU;
