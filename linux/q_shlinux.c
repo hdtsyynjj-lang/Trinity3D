@@ -1,4 +1,6 @@
+#define _GNU_SOURCE 1 /* mremap() */
 #include <sys/types.h>
+#include <ctype.h>
 #include <errno.h>
 #include <stdio.h>
 #include <dirent.h>

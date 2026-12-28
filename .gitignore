@@ -1,0 +1,9 @@
+# Build artifacts (CMake)
+build/
+dist/
+*.o
+*.obj
+*.lib
+*.exp
+*.user
+.vs/
