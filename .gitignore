@@ -11,3 +11,9 @@ dist/
 # Local game data (use your own licensed copy locally;
 # do not commit/redistribute via git)
 *.pak
+
+# Downloaded split game-data parts (local testing only, never commit)
+local-data/
+google_drive/
+*.part1
+*.part2
