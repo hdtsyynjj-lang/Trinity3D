@@ -1,0 +1,49 @@
+name: Build Quake 2 Fork (Windows 10 x64)
+
+on:
+  push:
+    branches: [ master, main, "arena/**" ]
+    paths:
+      - "client/**"
+      - "server/**"
+      - "qcommon/**"
+      - "game/**"
+      - "ref_gl/**"
+      - "win32/**"
+      - "baseq2/**"
+      - "CMakeLists.txt"
+      - ".github/workflows/build-quake2-win64.yml"
+  pull_request:
+    branches: [ master, main ]
+  workflow_dispatch:
+
+jobs:
+  build-quake2-win64:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake (Visual Studio x64)
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build Quake 2 (Release x64)
+        run: cmake --build build --config Release --parallel
+
+      - name: Package Quake 2 fork artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/baseq2 | Out-Null
+          Copy-Item build/Release/quake2.exe dist/ -ErrorAction SilentlyContinue
+          Copy-Item build/Release/ref_gl.dll dist/ -ErrorAction SilentlyContinue
+          Copy-Item build/Release/gamex86_64.dll dist/baseq2/ -ErrorAction SilentlyContinue
+          Copy-Item baseq2/config.cfg dist/baseq2/ -ErrorAction SilentlyContinue
+          Get-ChildItem -Recurse dist
+
+      - name: Upload Quake 2 Windows x64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quake2-trinity3d-win64
+          path: dist/
+          if-no-files-found: error
