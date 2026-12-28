@@ -43,7 +43,7 @@ jobs:
           status=$?
           cat build.log
           if [ $status -ne 0 ]; then
-            grep -E "error:|undefined reference" build.log | head -n 40 | sed 's/%/%25/g' | while IFS= read -r line; do echo "::error::$line"; done
+            grep -E "error:|undefined|multiple definition|cannot find|relocation|DSO missing" build.log | tail -n 40 | sed 's/%/%25/g' | while IFS= read -r line; do echo "::error::$line"; done
             exit $status
           fi
 
